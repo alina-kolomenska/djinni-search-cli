@@ -1,24 +1,22 @@
 # djinni-search
 
-A command-line tool and Claude Code skill for searching IT jobs on [Djinni](https://djinni.co/jobs/), the Ukrainian tech job board, and reading full postings. The repo is laid out as a portal skill for [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search): clone it into `.agents/skills/djinni-search` and `/scrape` uses it.
+A command-line tool and Claude Code skill for searching IT jobs on [Djinni](https://djinni.co/jobs/), the Ukrainian tech job board, and reading full postings. It is a portal skill for [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search): copy it into `.agents/skills/djinni-search` and `/scrape` uses it.
 
-> **Also in [community-portals](https://github.com/ai-job-search-dev/community-portals)**, the shared portal repo for AI Job Search, where I maintain it as code owner ([review: #21](https://github.com/ai-job-search-dev/community-portals/pull/21)). This repo is where it's developed.
+> **Archived.** This skill is now maintained in [community-portals](https://github.com/ai-job-search-dev/community-portals/tree/main/portals/ua/djinni-search), the shared portal repo for AI Job Search, where it was merged in [#21](https://github.com/ai-job-search-dev/community-portals/pull/21) and I'm code owner. This repo keeps the original development history.
 
 - **TypeScript on Bun, zero runtime dependencies.** Plain `fetch` and HTML/JSON-LD parsing; `bun install` only pulls dev types.
 - **Filters:** keywords, Djinni category, remote/part-time/office, candidate region, city, salary, public salary only, posting age.
 - **Output:** JSON (default, with the result total and last page number), a table, or plain text. Errors go to stderr as JSON with exit code 1; a page it can't read is an error, never a silent empty result.
 - **Polite and defensive:** an honest User-Agent, retries with exponential backoff on 429/5xx, and hidden text (HTML comments, invisible elements, zero-width and bidi characters) stripped from listings before output.
-- **Tested:** 117 tests: 116 on synthetic fixtures and a mocked `fetch`, so they run offline, plus an opt-in live smoke test that checks the real site.
+- **Tested:** 122 tests: 121 on synthetic fixtures and a mocked `fetch`, so they run offline, plus an opt-in live smoke test that checks the real site.
 
 > **Personal use only.** Djinni's `robots.txt` allows the `/jobs/` pages this tool reads. Its [terms of use](https://djinni.co/terms-of-use) say nothing about automated access, and its [pricing terms](https://djinni.co/pricing) only ban employers from parsing candidates' data, which this tool never touches (both read 2026-12-07). Keep volume low: a few searches per session, never a crawl. You are responsible for how you use it.
 
 ## Install into ai-job-search
 
-From the root of your ai-job-search workspace:
+In your ai-job-search checkout, ask your agent:
 
-```bash
-git clone https://github.com/alina-kolomenska/djinni-search-cli.git .agents/skills/djinni-search
-```
+> Copy https://github.com/ai-job-search-dev/community-portals/tree/main/portals/ua/djinni-search into `.agents/skills/` and show me what it does.
 
 Then add this line to the portal permissions in **both** `.claude/settings.json` (`permissions.allow`) and `tools/security_guards.py` (the reviewed allowlist, next to the other `.agents/skills/*-search` lines):
 
@@ -26,9 +24,9 @@ Then add this line to the portal permissions in **both** `.claude/settings.json`
 "Bash(bun run .agents/skills/djinni-search/cli/src/cli.ts:*)",
 ```
 
-Then run `python3 tools/install_portal_clis.py` to install the CLI's dev types. `/scrape` discovers every `*-search` skill on its own. To keep the skill installed but skipped, set `enabled: false` in `SKILL.md`. The clone leaves a nested `.git`; delete `.agents/skills/djinni-search/.git` if you'd rather commit the folder into your own workspace.
+Then run `python3 tools/install_portal_clis.py` to install the CLI's dev types. `/scrape` discovers every `*-search` skill on its own. To keep the skill installed but skipped, set `enabled: false` in `SKILL.md`.
 
-For plain Claude Code without ai-job-search, clone it into `.claude/skills/djinni-search` instead and change the paths in `SKILL.md` to match.
+For plain Claude Code without ai-job-search, copy it into `.claude/skills/djinni-search` instead and change the paths in `SKILL.md` to match.
 
 ## Standalone CLI
 
@@ -103,8 +101,6 @@ bun run typecheck
 bun run test                  # offline
 DJINNI_LIVE=1 bun run test    # also runs the live smoke test against djinni.co
 ```
-
-Changes land here first, then go to `portals/ua/djinni-search/` in community-portals by PR (portal files only: `SKILL.md`, `url-reference.md`, `cli/` without `bun.lock`).
 
 `url-reference.md` records the endpoints, parameters and parsing anchors, for when Djinni changes its markup. Tested against ai-job-search `master` at `63e708e` (2026-12-07): its security guards and portal contract tests pass with this skill installed.
 
